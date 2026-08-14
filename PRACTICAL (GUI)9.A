@@ -1,0 +1,149 @@
+import tkinter as tk
+from tkinter import messagebox
+
+def linear_probing_insert(hash_size, data):
+    hash_table = [None] * hash_size
+
+    for value in data:
+        hash_index = value % hash_size
+        original_index = hash_index
+
+        while hash_table[hash_index] is not None:
+            hash_index = (hash_index + 1) % hash_size
+
+            if hash_index == original_index:
+                return hash_table, False
+
+        hash_table[hash_index] = value
+
+    return hash_table, True
+
+def insert_data():
+    try:
+        hash_size = int(size_entry.get())
+
+        if hash_size <= 0:
+            messagebox.showerror("Error", "Hash table size must be greater than 0.")
+            return
+
+        data_text = data_entry.get().strip()
+
+        if not data_text:
+            messagebox.showerror("Error", "Please enter some data.")
+            return
+
+        data = list(map(int, data_text.split()))
+
+        final_table, success = linear_probing_insert(hash_size, data)
+
+        output_text.delete("1.0", tk.END)
+
+        output_text.insert(tk.END, "FINAL HASH TABLE\n")
+        output_text.insert(tk.END, "================\n\n")
+
+        for i, value in enumerate(final_table):
+            if value is None:
+                output_text.insert(tk.END, f"Index {i}: Empty\n")
+            else:
+                output_text.insert(tk.END, f"Index {i}: {value}\n")
+
+        if not success:
+            output_text.insert(
+                tk.END,
+                "\n⚠ Hash table is full! Some values could not be inserted."
+            )
+
+    except ValueError:
+        messagebox.showerror(
+            "Invalid Input",
+            "Please enter only integers."
+        )
+
+def clear_data():
+    size_entry.delete(0, tk.END)
+    data_entry.delete(0, tk.END)
+    output_text.delete("1.0", tk.END)
+
+
+root = tk.Tk()
+root.title("Linear Probing Hashing")
+root.geometry("600x550")
+root.resizable(False, False)
+
+title_label = tk.Label(
+    root,
+    text="LINEAR PROBING HASH TABLE",
+    font=("Arial", 20, "bold")
+)
+title_label.pack(pady=20)
+
+size_frame = tk.Frame(root)
+size_frame.pack(pady=10)
+
+size_label = tk.Label(
+    size_frame,
+    text="Hash Table Size:",
+    font=("Arial", 12)
+)
+size_label.pack(side=tk.LEFT, padx=10)
+
+size_entry = tk.Entry(
+    size_frame,
+    width=15,
+    font=("Arial", 12)
+)
+size_entry.pack(side=tk.LEFT)
+
+data_frame = tk.Frame(root)
+data_frame.pack(pady=10)
+
+data_label = tk.Label(
+    data_frame,
+    text="Enter Data:",
+    font=("Arial", 12)
+)
+data_label.pack(side=tk.LEFT, padx=10)
+
+data_entry = tk.Entry(
+    data_frame,
+    width=30,
+    font=("Arial", 12)
+)
+data_entry.pack(side=tk.LEFT)
+
+button_frame = tk.Frame(root)
+button_frame.pack(pady=20)
+
+insert_button = tk.Button(
+    button_frame,
+    text="Insert",
+    font=("Arial", 12, "bold"),
+    width=12,
+    command=insert_data
+)
+insert_button.pack(side=tk.LEFT, padx=10)
+
+clear_button = tk.Button(
+    button_frame,
+    text="Clear",
+    font=("Arial", 12, "bold"),
+    width=12,
+    command=clear_data
+)
+clear_button.pack(side=tk.LEFT, padx=10)
+
+output_label = tk.Label(
+    root,
+    text="Hash Table Output:",
+    font=("Arial", 14, "bold")
+)
+output_label.pack(pady=5)
+
+output_text = tk.Text(
+    root,
+    height=15,
+    width=50,
+    font=("Courier New", 12)
+)
+output_text.pack(pady=10)
+root.mainloop()
